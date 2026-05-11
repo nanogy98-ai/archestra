@@ -15,6 +15,7 @@ import {
   getOtelExporterOtlpLogEndpoint,
   getOtlpAuthHeaders,
   getTrustedOrigins,
+  parseAuditLogRetentionDays,
   parseBodyLimit,
   parseCommaSeparatedList,
   parseConnectorSyncMaxDuration,
@@ -145,6 +146,25 @@ describe("getDatabaseUrl", () => {
     const result = getDatabaseUrl();
 
     expect(result).toBe("postgresql://other:pass@host:5432/other_db");
+  });
+});
+
+describe("parseAuditLogRetentionDays", () => {
+  test("defaults to 90 days when unset", () => {
+    expect(parseAuditLogRetentionDays(undefined)).toBe(90);
+  });
+
+  test("uses a positive integer value", () => {
+    expect(parseAuditLogRetentionDays("30")).toBe(30);
+  });
+
+  test("treats 0 as disabled retention cleanup", () => {
+    expect(parseAuditLogRetentionDays("0")).toBeNull();
+  });
+
+  test("falls back to the default for invalid values", () => {
+    expect(parseAuditLogRetentionDays("not-a-number")).toBe(90);
+    expect(parseAuditLogRetentionDays("-1")).toBe(90);
   });
 });
 

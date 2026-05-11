@@ -48,6 +48,9 @@ export const RouteId = {
   GetConfig: "getConfig",
   GetPublicConfig: "getPublicConfig",
 
+  // Audit Log Routes
+  GetAuditLogs: "getAuditLogs",
+
   // Auth Routes
   GetDefaultCredentialsStatus: "getDefaultCredentialsStatus",
 

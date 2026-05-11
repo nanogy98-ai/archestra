@@ -93,6 +93,7 @@ describe("useSettingsTabs", () => {
       apiKey: ["read"],
       llmSettings: ["read"],
       agentSettings: ["read"],
+      auditLog: ["read"],
     };
 
     const { result } = renderHook(() => useSettingsTabs(), {
@@ -107,7 +108,24 @@ describe("useSettingsTabs", () => {
       expect(labels).toContain("Users");
       expect(labels).toContain("Teams");
       expect(labels).toContain("Roles");
+      expect(labels).toContain("Audit Log");
       expect(labels).toContain("Organization");
+    });
+  });
+
+  it("hides Audit Log tab when user lacks auditLog:read permission", async () => {
+    mockPermissions = {
+      ac: ["read"],
+    };
+
+    const { result } = renderHook(() => useSettingsTabs(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      const labels = getTabLabels(result.current);
+      expect(labels).toContain("Roles");
+      expect(labels).not.toContain("Audit Log");
     });
   });
 
@@ -252,6 +270,7 @@ describe("useSettingsTabs", () => {
       apiKey: ["read"],
       llmSettings: ["read"],
       agentSettings: ["read"],
+      auditLog: ["read"],
     };
 
     const { result } = renderHook(() => useSettingsTabs(), {
@@ -269,6 +288,7 @@ describe("useSettingsTabs", () => {
         "Users",
         "Teams",
         "Roles",
+        "Audit Log",
         "Identity Providers",
         "Secrets",
         "Organization",

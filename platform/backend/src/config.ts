@@ -440,6 +440,19 @@ const parsePositiveInt = (
 };
 
 /** @public — exported for testability */
+export const parseAuditLogRetentionDays = (
+  envValue: string | undefined,
+): number | null => {
+  const defaultRetentionDays = 90;
+  if (!envValue) return defaultRetentionDays;
+
+  const parsed = Number.parseInt(envValue.trim(), 10);
+  if (Number.isNaN(parsed) || parsed < 0) return defaultRetentionDays;
+  if (parsed === 0) return null;
+  return parsed;
+};
+
+/** @public — exported for testability */
 export const parseSampleRate = (
   envValue: string | undefined,
   defaultRate: number,
@@ -565,6 +578,11 @@ const config = {
   analytics: getAnalyticsConfig(),
   database: {
     url: getDatabaseUrl(),
+  },
+  auditLog: {
+    retentionDays: parseAuditLogRetentionDays(
+      process.env.ARCHESTRA_AUDIT_LOG_RETENTION_DAYS,
+    ),
   },
   llm: {
     openai: {

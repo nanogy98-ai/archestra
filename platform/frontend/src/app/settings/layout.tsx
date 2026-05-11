@@ -49,6 +49,10 @@ const PAGE_CONFIG: Record<string, { title: string; description: string }> = {
     description:
       "Manage predefined and custom roles, permissions, and access control.",
   },
+  "/settings/audit-log": {
+    title: "Audit Log",
+    description: "Review administrative activity across this organization.",
+  },
   "/settings/secrets": {
     title: "Secrets",
     description: "Manage organization secrets and secure configuration.",

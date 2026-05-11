@@ -33,6 +33,9 @@ export function useSettingsTabs() {
     ...(permissionMap?.["/settings/roles"]
       ? [{ label: "Roles", href: "/settings/roles" }]
       : []),
+    ...(permissionMap?.["/settings/audit-log"]
+      ? [{ label: "Audit Log", href: "/settings/audit-log" }]
+      : []),
     ...(config.enterpriseFeatures.core &&
     permissionMap?.["/settings/identity-providers"]
       ? [{ label: "Identity Providers", href: "/settings/identity-providers" }]

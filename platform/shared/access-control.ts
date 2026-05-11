@@ -52,6 +52,7 @@ export const allAvailableActions: Record<Resource, Action[]> = {
   // Other
   chat: ["read", "create", "update", "delete"],
   log: ["read"],
+  auditLog: ["read"],
 
   // Administration (overrides better-auth defaults to add "read" where needed)
   apiKey: ["read", "create", "delete"],
@@ -105,6 +106,7 @@ export const editorPermissions: Record<Resource, Action[]> = {
   // Other
   chat: ["read", "create", "update", "delete"],
   log: ["read"],
+  auditLog: [],
 
   // Administration (overrides better-auth defaults to add "read" where needed)
   apiKey: ["read", "create", "delete"],
@@ -158,6 +160,7 @@ export const memberPermissions: Record<Resource, Action[]> = {
   // Other
   chat: ["read", "create", "update", "delete"],
   log: [],
+  auditLog: [],
 
   // Administration (overrides better-auth defaults to add "read" where needed)
   apiKey: ["read", "create", "delete"],
@@ -303,6 +306,7 @@ export const permissionDescriptions: Record<string, string> = {
   "chat:update": "Edit chat messages and conversation settings",
   "chat:delete": "Delete chat conversations",
   "log:read": "View LLM proxy and MCP tool call logs",
+  "auditLog:read": "View organization audit log events",
 
   // Administration
   "member:read": "View organization members and their roles",
@@ -1046,6 +1050,9 @@ export const requiredEndpointPermissionsMap: Partial<
 
   // Config endpoint - any authenticated user can access
   [RouteId.GetConfig]: {},
+  [RouteId.GetAuditLogs]: {
+    auditLog: ["read"],
+  },
 
   // MCP Gateway Routes - available to all authenticated users
   [RouteId.McpGatewayGet]: {}, // Server discovery endpoint
@@ -1109,6 +1116,7 @@ export const requiredPagePermissionsMap: Record<string, Permissions> = {
   "/settings/users": { member: ["read"] },
   "/settings/teams": { team: ["read"] },
   "/settings/roles": { ac: ["read"] },
+  "/settings/audit-log": { auditLog: ["read"] },
   "/settings/identity-providers": { identityProvider: ["read"] },
   "/settings/secrets": { secret: ["read"] },
   "/settings/organization": { organizationSettings: ["read"] },

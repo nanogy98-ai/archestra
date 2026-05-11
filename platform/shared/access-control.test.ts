@@ -35,4 +35,9 @@ describe("access-control", () => {
 
     expect(stale).toEqual([]);
   });
+
+  test("audit log is admin-readable only by default", () => {
+    expect(allAvailableActions.auditLog).toEqual(["read"]);
+    expect(permissionDescriptions["auditLog:read"]).toBeDefined();
+  });
 });

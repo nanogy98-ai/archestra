@@ -60,6 +60,11 @@ import { enterpriseLicenseMiddleware } from "@/middleware";
 import OrganizationModel from "@/models/organization";
 import { initializeObservabilityMetrics } from "@/observability";
 import { enrichOpenApiWithRbac } from "@/openapi/enrich-openapi-with-rbac";
+import { auditLogCapturePlugin } from "@/services/audit-log-capture";
+import {
+  AUDIT_LOG_CLEANUP_INTERVAL_MS,
+  cleanupExpiredAuditLogs,
+} from "@/services/audit-log-retention";
 import { systemKeyManager } from "@/services/system-key-manager";
 import { taskQueueService } from "@/task-queue";
 import { registerTaskHandlers } from "@/task-queue/handlers";
@@ -743,6 +748,7 @@ const startWebServer = async () => {
    * by simply using the request.user and request.organizationId decorators
    */
   fastify.register(fastifyAuthPlugin);
+  fastify.register(auditLogCapturePlugin);
 
   /**
    * Enterprise license middleware to enforce license requirements on certain routes.
@@ -828,6 +834,15 @@ const startWebServer = async () => {
         );
       });
     }, PROCESSED_EMAIL_CLEANUP_INTERVAL_MS);
+
+    const auditLogCleanupIntervalId = setInterval(() => {
+      cleanupExpiredAuditLogs().catch((error) => {
+        logger.error(
+          { error: error instanceof Error ? error.message : String(error) },
+          "Failed to run audit log cleanup",
+        );
+      });
+    }, AUDIT_LOG_CLEANUP_INTERVAL_MS);
 
     /**
      * Here we don't expose the metrics endpoint on the main API port, but we do collect metrics
@@ -919,7 +934,8 @@ const startWebServer = async () => {
         // Clear email subscription renewal interval
         clearInterval(emailRenewalIntervalId);
         clearInterval(processedEmailCleanupIntervalId);
-        fastify.log.info("Email background job intervals cleared");
+        clearInterval(auditLogCleanupIntervalId);
+        fastify.log.info("Background job intervals cleared");
 
         // Stop cache manager's background cleanup
         cacheManager.shutdown();
